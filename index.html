@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Daily Bread | Verse of the Day</title>
+<style>
+:root{--ink:#203c3d;--muted:#647774;--gold:#ab772e;--cream:#fbf8ef;--line:#e5dfd1;--green:#204d46}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:radial-gradient(circle at top left,#f4ead4 0,transparent 36%),#f7f5ed;font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+header{background:#193f3a;color:#fff;text-align:center;padding:18px 20px;font:600 13px Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase}
+.shell{max-width:900px;margin:0 auto;padding:35px 20px 65px}
+.intro{text-align:center;margin:25px auto 30px}.eyebrow{font:700 12px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.14;font-weight:normal;margin:10px 0}.date{color:var(--muted);font:15px Arial,sans-serif}
+.card{background:#fffefa;border:1px solid var(--line);border-radius:22px;padding:clamp(24px,6vw,56px);box-shadow:0 20px 50px #2c413a12;text-align:center;position:relative;overflow:hidden}
+.card:before{content:'✦';position:absolute;top:7px;right:18px;font-size:40px;color:#e7d9b8}.tag{display:inline-block;padding:6px 16px;background:#eef2e7;border-radius:20px;color:#375b46;font:700 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.quote-mark{font-size:80px;color:#dfc896;line-height:1;margin:18px 0 -4px}.verse{font-size:clamp(1.5rem,3.5vw,2.15rem);line-height:1.52;margin:0 auto 25px;max-width:700px}.ref{color:var(--gold);font:700 16px Arial,sans-serif;letter-spacing:.06em;margin-bottom:28px}.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+button{background:var(--green);color:white;border:1px solid var(--green);border-radius:50px;padding:14px 26px;font:700 14px Arial,sans-serif;cursor:pointer;transition:.2s}button:hover{background:#32685e}button:focus-visible{outline:3px solid #e4ab53;outline-offset:3px}button.secondary{background:#fff;color:var(--green)}button.secondary:hover{background:#f1f5ef}button:disabled{opacity:.5;cursor:wait}
+.chapter{margin-top:28px;border-radius:22px;background:#fffefa;border:1px solid var(--line);padding:clamp(22px,5vw,44px);box-shadow:0 12px 35px #2c413a0d}.chapter[hidden]{display:none}.chapter-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}h2{font-size:1.85rem;font-weight:normal;margin:0}.chapter-head button{padding:9px 17px}.chapter-verse{font-size:1.12rem;line-height:1.9;margin:0 0 10px;padding:6px 12px;border-radius:9px}.chapter-verse sup{font:700 12px Arial,sans-serif;color:#927541;margin-right:9px}.chapter-verse.highlight{background:#fff0c4;border-left:4px solid #cb933f;padding-left:15px;font-weight:600}.status{font:15px Arial,sans-serif;color:var(--muted);min-height:22px}
+footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-top:30px}footer a{color:var(--green)}@media(max-width:500px){.shell{padding:25px 13px 45px}.card{border-radius:16px}.chapter{border-radius:16px}.controls button{width:100%}}
+</style>
+</head>
+<body>
+<header>✦ &nbsp; DAILY BREAD &nbsp; ✦</header>
+<main class="shell">
+ <div class="intro"><div class="eyebrow">A moment in the Word</div><h1>Verse of the Day</h1><div id="today" class="date"></div></div>
+ <section class="card" aria-label="Today's Bible verse">
+  <span id="category"><h1>Loading</h1></span>
+  <p id="verse" class="verse" aria-live="polite">Loading today's Scripture…</p>
+  <div id="reference" class="ref"></div>
+  <div class="controls"><button id="chapterButton" type="button" disabled>Read the full chapter ↓</button></div>
+  <p id="verseStatus" class="status" role="status"></p>
+ </section>
+ <section id="chapterSection" class="chapter" aria-label="Full Bible chapter" hidden>
+  <div class="chapter-head"><h2 id="chapterTitle">Chapter</h2><button id="closeButton" type="button" class="secondary">Close chapter ✕</button></div>
+  <p id="chapterStatus" class="status" role="status"></p><div id="chapterVerses"></div>
+ </section>
+ <footer>King James Version (KJV) · Scripture via <a href="https://bible-api.com/" target="_blank" rel="noopener noreferrer">bible-api.com</a><br>Every array entry appears once per cycle.</footer>
+</main>
+<script>
+'use strict';
+// CUSTOMIZE HERE: category + book + chapter + verse. Add as many as you like.
+const verseList = [
+  { category: 'Love', book: 'John', chapter: 3, verse: 16 },
+  { category: 'Faith', book: 'Hebrews', chapter: 11, verse: 1 },
+  { category: 'Strength', book: 'Philippians', chapter: 4, verse: 13 },
+  { category: 'Peace', book: 'John', chapter: 14, verse: 27 },
+  { category: 'Hope', book: 'Romans', chapter: 15, verse: 13 },
+  { category: 'Guidance', book: 'Proverbs', chapter: 3, verse: 5 },
+  { category: 'Trust', book: 'Proverbs', chapter: 3, verse: 6 },
+  { category: 'Comfort', book: 'Psalm', chapter: 23, verse: 4 },
+  { category: 'Courage', book: 'Joshua', chapter: 1, verse: 9 },
+  { category: 'Gratitude', book: '1 Thessalonians', chapter: 5, verse: 18 },
+  { category: 'Prayer', book: 'Philippians', chapter: 4, verse: 6 },
+  { category: 'Wisdom', book: 'James', chapter: 1, verse: 5 },
+  { category: 'Grace', book: 'Ephesians', chapter: 2, verse: 8 },
+  { category: 'Forgiveness', book: 'Ephesians', chapter: 4, verse: 32 },
+  { category: 'Joy', book: 'Psalm', chapter: 118, verse: 24 },
+  { category: 'Rest', book: 'Matthew', chapter: 11, verse: 28 },
+  { category: 'God’s care', book: '1 Peter', chapter: 5, verse: 7 },
+  { category: 'Purpose', book: 'Jeremiah', chapter: 29, verse: 11 },
+  { category: 'Faithfulness', book: 'Lamentations', chapter: 3, verse: 23 },
+
+  { category: 'Light', book: 'Psalm', chapter: 119, verse: 105 },
+  { category: 'Hope in God', book: 'Romans', chapter: 15, verse: 13 },
+  { category: 'Hope in God', book: 'Jeremiah', chapter: 29, verse: 11 },
+  { category: 'Hope in God', book: 'Romans', chapter: 15, verse: 4 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 31, verse: 24 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 42, verse: 5 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 42, verse: 11 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 119, verse: 114 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 130, verse: 5 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 130, verse: 7 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 131, verse: 3 },
+  { category: 'Hope in God', book: 'Lamentations', chapter: 3, verse: 21 },
+  { category: 'Hope in God', book: 'Lamentations', chapter: 3, verse: 26 },
+  { category: 'Hope in God', book: 'Hebrews', chapter: 10, verse: 23 },
+  { category: 'Hope in God', book: 'Hebrews', chapter: 6, verse: 19 },
+
+  { category: 'Encouragement in Difficult Times', book: 'Isaiah', chapter: 40, verse: 31 },
+  { category: 'Encouragement in Difficult Times', book: 'Lamentations', chapter: 3, verse: '31-32' },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 27, verse: 1 },
+  { category: 'Encouragement in Difficult Times', book: 'Lamentations', chapter: 3, verse: 33 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 16 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 17 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 18 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 8 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 9 },
+  { category: 'Encouragement in Difficult Times', book: 'Romans', chapter: 8, verse: 28 },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 34, verse: 17 },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 34, verse: 18 },
+  { category: 'Encouragement in Difficult Times', book: 'James', chapter: 1, verse: 12 },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 23, verse: 4 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 12, verse: 9 },
+
+  { category: 'Peace, Comfort, and Reassurance', book: 'Psalm', chapter: 29, verse: 11 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'John', chapter: 14, verse: 27 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Philippians', chapter: 4, verse: '6-7' },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Isaiah', chapter: 26, verse: 3 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Psalm', chapter: 46, verse: 1 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Joshua', chapter: 1, verse: 9 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Isaiah', chapter: 41, verse: 10 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Psalm', chapter: 55, verse: 22 },
+  { category: 'Peace, Comfort, and Reassurance', book: '1 Peter', chapter: 5, verse: 7 },
+
+  { category: 'Renewed Strength and Courage', book: 'Romans', chapter: 12, verse: 12 },
+  { category: 'Renewed Strength and Courage', book: 'Lamentations', chapter: 3, verse: '24-25' },
+  { category: 'Renewed Strength and Courage', book: '1 Thessalonians', chapter: 5, verse: 17 },
+  { category: 'Renewed Strength and Courage', book: '2 Timothy', chapter: 2, verse: 13 },
+  { category: 'Renewed Strength and Courage', book: '1 Thessalonians', chapter: 5, verse: 24 },
+
+  { category: 'Supporting and Encouraging Others', book: '1 Thessalonians', chapter: 5, verse: 11 },
+  { category: 'Supporting and Encouraging Others', book: '1 Thessalonians', chapter: 5, verse: 14 },
+  { category: 'Supporting and Encouraging Others', book: 'Hebrews', chapter: 10, verse: 24 },
+
+  { category: 'Joy, Gratitude, and Hopeful Living', book: 'Lamentations', chapter: 3, verse: '22-23' },
+  { category: 'Joy, Gratitude, and Hopeful Living', book: '1 Thessalonians', chapter: 5, verse: 16 },
+  { category: 'Joy, Gratitude, and Hopeful Living', book: '1 Thessalonians', chapter: 5, verse: 18 },
+  { category: 'Joy, Gratitude, and Hopeful Living', book: 'Psalm', chapter: 118, verse: 24 },
+
+{ category: 'Faith in God', book: 'Hebrews', chapter:  11, verse: 1 },
+{ category: 'Faith in God', book: 'Hebrews', chapter: 11, verse: 6 },
+{ category: 'Faith in God', book: '1 Peter', chapter:  1, verse: 8 },
+{ category: 'Faith in God', book: 'Romans', chapter:  5, verse: '1-2' },
+{ category: 'Faith in God', book: 'Luke', chapter:  1, verse: 37 },
+{ category: 'Faith in God', book: 'Hebrews', chapter:  11, verse: 3 },
+{ category: 'Faith in God', book: '1 Peter', chapter:  1, verse: 7 },
+{ category: 'Faith in God', book: 'Mark', chapter:  9, verse: 23 },
+{ category: 'Faith in God', book: 'Matthew', chapter:  17, verse: 20 },
+{ category: 'Faith in God', book: 'Mark', chapter:  11, verse: 23 },
+{ category: 'Faith in God', book: 'Job', chapter:  23, verse: 10 },
+{ category: 'Faith in God', book: 'Romans', chapter: 5, verse: '3-4' },
+
+{ category: 'Trusting the Lord', book: 'Proverbs', chapter: 3, verse: '5-6' },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 37, verse: 5 },
+{ category: 'Trusting the Lord', book: 'Jeremiah', chapter: 17, verse: '7-8' },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 37, verse: 3 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 62, verse: 8 },
+{ category: 'Trusting the Lord', book: 'Isaiah', chapter: 26, verse: '3-4' },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 37, verse: 7 },
+{ category: 'Trusting the Lord', book: 'Proverbs', chapter: 28, verse: 26 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 9, verse: 10 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 125, verse: 1 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 125, verse: 2 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 115, verse: 11 },
+{ category: 'Trusting the Lord', book: 'Nahum', chapter: 1, verse: 7 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 34, verse: 8 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 34, verse: 4 },
+
+{ category: 'Giving Thanks to God', book: '1 Thessalonians', chapter: 5, verse: 18 },
+{ category: 'Giving Thanks to God',  book: 'Psalm', chapter: 100, verse: 4 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 100, verse: 5 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 107, verse: 1 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 106, verse: 1 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 118, verse: 1 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 118, verse: 28 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 118, verse: 29 },
+{ category: 'Giving Thanks to God', book: 'Ephesian', chapter: 5, verse: 20 },
+{ category: 'Giving Thanks to God', book: 'Colossians', chapter: 3, verse: 17 },
+
+{ category: 'Joy in the Lord', book: 'Philippians', chapter: 4, verse: 4 },
+{ category: 'Joy in the Lord', book: '1 Thessalonians', chapter: 5, verse: 16 },
+{ category: 'Joy in the Lord', book: 'Psalm', chapter: 118, verse: 24 },
+{ category: 'Joy in the Lord', book: 'Nehemiah', chapter: 8, verse: 10 },
+{ category: 'Joy in the Lord', book: 'Romans', chapter: 12, verse: 12 },
+{ category: 'Joy in the Lord', book: 'Romans', chapter: 15, verse: 13 },
+{ category: 'Joy in the Lord', book: 'John', chapter: 15, verse: 11 },
+{ category: 'Joy in the Lord', book: 'Psalm', chapter: 16, verse: 11 },
+{ category: 'Joy in the Lord', book: 'Psalm', chapter: 34, verse: 2 },
+
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 100, verse: 1 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 100, verse: 2 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 100, verse: 3 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 34, verse: 1 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 34, verse: 3 },
+{ category: 'Worship and Praise', book: 'Ephesians', chapter: 5, verse: 19 },
+{ category: 'Worship and Praise', book: 'Colossians', chapter: 3, verse: 16 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 107, verse: 8 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 107, verse: 22 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 122, verse: 1 },
+
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 1 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 2 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 3 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 4 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 5 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 6 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 7 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 23 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 25 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 26 },
+
+{ category: 'Thankfulness in Every Season', book: '1 Thessalonians', chapter: 15, verse: 17 },
+{ category: 'Thankfulness in Every Season', book: 'Philippians', chapter: 4, verse: 6 },
+{ category: 'Thankfulness in Every Season', book: 'Colossians', chapter:  3, verse: 15 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 107, verse: 6 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 107, verse: 9 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 107, verse: 21 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 118, verse: 21 },
+{ category: 'Thankfulness in Every Season', book: 'Nehemiah', chapter: 8, verse: 12 },
+
+{ category: 'God Cares for Our Needs', book: '1 Peter', chapter: 5, verse: 7 },
+{ category: 'God Cares for Our Needs', book: 'Psalm', chapter: 55, verse: 22 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 25 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter:6, verse: 26 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 30 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 32 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 33 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 34 },
+{ category: 'God Cares for Our Needs', book: 'Philippians', chapter: 4, verse: 6 },
+
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 1 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 2 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 3 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 4 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 5 },
+{ category: 'The Lord Our Shepherd', book: 'Philippians', chapter: 23, verse: 6 },
+];
+
+const $ = id => document.getElementById(id);
+let selected, currentKey = '', chapterLoadedKey = '';
+const niceDate = date => date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const keyFor = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const fullReference = v => `${v.book} ${v.chapter}:${v.verse}`;
+const chapterReference = v => `${v.book} ${v.chapter}`;
+const verseBounds = v => String(v.verse).split('-').map(Number);
+const inSelectedRange = (number, v) => {
+  const bounds = verseBounds(v);
+  return number >= bounds[0] && number <= (bounds[1] ?? bounds[0]);
+};
+// Show each entry once in array order, then start again with the first.
+// The date calculation makes the selection stable across page reloads and devices.
+function chooseVerse(date) {
+  const currentDay = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  const startDay = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
+  const elapsedDays = currentDay - startDay;
+  const index = ((elapsedDays % verseList.length) + verseList.length) % verseList.length;
+  return verseList[index];
+}
+async function fetchPassage(reference) {
+  const url = `https://bible-api.com/${encodeURIComponent(reference)}?translation=kjv`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Service returned ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data.verses) || !data.verses.length) throw new Error('No verses returned');
+  return data.verses;
+}
+async function showToday() {
+  const now = new Date(), key = keyFor(now);
+  if (key === currentKey) return;
+  currentKey = key;
+  selected = chooseVerse(now);
+  chapterLoadedKey = '';
+  $('chapterSection').hidden = true;
+  $('today').textContent = niceDate(now);
+  $('category').textContent = selected.category;
+  $('reference').textContent = `${fullReference(selected)} · KJV`;
+  $('verse').textContent = 'Loading today’s Scripture…';
+  $('verseStatus').textContent = '';
+  $('chapterButton').disabled = true;
+  try {
+    const verses = await fetchPassage(fullReference(selected));
+    if (currentKey !== key) return;
+    const matches = verses.filter(v => inSelectedRange(Number(v.verse), selected));
+    if (!matches.length) throw new Error('Selected verse not found');
+    $('verse').textContent = matches.map(v => v.text.trim()).join(' ');
+    $('chapterButton').disabled = false;
+  } catch(error) {
+    if (currentKey !== key) return;
+    $('verse').textContent = 'Unable to load today’s verse.';
+    $('verseStatus').textContent = 'Please check your connection and refresh the page. ' + error.message;
+  }
+}
+async function openChapter() {
+  if (!selected) return;
+  const key = currentKey;
+  $('chapterSection').hidden = false;
+  $('chapterTitle').textContent = chapterReference(selected);
+  $('chapterSection').scrollIntoView({behavior:'smooth',block:'start'});
+  if (chapterLoadedKey === key) return;
+  $('chapterStatus').textContent = 'Loading the chapter…';
+  $('chapterVerses').replaceChildren();
+  $('chapterButton').disabled = true;
+  try {
+    const verses = await fetchPassage(chapterReference(selected));
+    if (currentKey !== key) return;
+    const fragment = document.createDocumentFragment();
+    let highlightNode = null;
+    for (const verse of verses) {
+      const p = document.createElement('p');
+      p.className = 'chapter-verse';
+      const num = document.createElement('sup'); num.textContent = verse.verse;
+      p.append(num, document.createTextNode(verse.text.trim()));
+      if (inSelectedRange(Number(verse.verse), selected)) {
+        p.classList.add('highlight'); p.setAttribute('aria-label',`Verse of the day, verse ${verse.verse}`);
+        highlightNode = p;
+      }
+      fragment.appendChild(p);
+    }
+    $('chapterVerses').appendChild(fragment);
+    $('chapterStatus').textContent = 'Today’s verse is highlighted in gold.';
+    chapterLoadedKey = key;
+    if (highlightNode) setTimeout(()=>highlightNode.scrollIntoView({behavior:'smooth',block:'center'}),250);
+  } catch(error) {
+    $('chapterStatus').textContent = 'Could not load chapter. Please try again. ' + error.message;
+  } finally { if (currentKey === key) $('chapterButton').disabled = false; }
+}
+$('chapterButton').addEventListener('click',openChapter);
+$('closeButton').addEventListener('click',()=>{$('chapterSection').hidden=true;document.querySelector('.card').scrollIntoView({behavior:'smooth'});});
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) showToday();});
+window.addEventListener('focus',showToday);
+// Also updates if the page stays open past local midnight.
+setInterval(showToday, 30000);
+showToday();
+</script>
+</body>
+</html>
