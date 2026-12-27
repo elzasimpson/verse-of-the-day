@@ -102,13 +102,16 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
   const piperModel = './en_US-joe-medium.onnx';
   const piperConfig = './en_US-joe-medium.onnx.json';
   let piperEnginePromise = null;
-  let audioPlayer = null;
-  let audioUrl = null;
+  let audioContext = null;
+  let audioSource = null;
   let playbackSerial = 0;
   function stopVerseAudio() {
     playbackSerial++;
-    if (audioPlayer) { audioPlayer.pause(); audioPlayer.src = ''; audioPlayer = null; }
-    if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+    if (audioSource) {
+      try { audioSource.onended = null; audioSource.stop(); } catch (_) {}
+      audioSource.disconnect();
+      audioSource = null;
+    }
     readButton.disabled = false;
     stopButton.disabled = true;
     voiceStatus.textContent = '';
@@ -123,22 +126,27 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
     const mySerial = playbackSerial;
     readButton.disabled = true;
     stopButton.disabled = false;
-    voiceStatus.textContent = 'Preparing Joe’s voice. The first download may be large…';
+    voiceStatus.textContent = 'Preparing voice…';
     try {
-      if (!window.Piper) throw new Error('Piper library not loaded. Upload piper-browser.js and its vendor folder.');
+      // Start/resume audio synchronously from the user's tap, BEFORE any fetch or await.
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const resumePromise = audioContext.state === 'running' ? Promise.resolve() : audioContext.resume();
+      if (!window.Piper) throw new Error('Piper library not loaded.');
       if (!piperEnginePromise) piperEnginePromise = Piper.createEngine(piperModel, piperConfig);
+      await resumePromise;
       const engine = await piperEnginePromise;
       if (mySerial !== playbackSerial) return;
       voiceStatus.textContent = 'Generating speech…';
-      const pcm = await engine.speak(text, {lengthScale: 1.08});
+      const pcm = await engine.speak(text, { lengthScale: 1.08 });
       if (mySerial !== playbackSerial) return;
-      const wav = Piper.toWav(pcm, engine.sampleRate);
-      audioUrl = URL.createObjectURL(wav);
-      audioPlayer = new Audio(audioUrl);
-      audioPlayer.onended = () => { if (mySerial === playbackSerial) stopVerseAudio(); };
-      audioPlayer.onerror = () => { if (mySerial === playbackSerial) { stopVerseAudio(); voiceStatus.textContent = 'Audio playback failed.'; } };
+      const buffer = audioContext.createBuffer(1, pcm.length, engine.sampleRate);
+      buffer.copyToChannel(pcm, 0);
+      audioSource = audioContext.createBufferSource();
+      audioSource.buffer = buffer;
+      audioSource.connect(audioContext.destination);
+      audioSource.onended = () => { if (mySerial === playbackSerial) stopVerseAudio(); };
       voiceStatus.textContent = 'Reading verse…';
-      await audioPlayer.play();
+      audioSource.start();
     } catch (error) {
       if (mySerial !== playbackSerial) return;
       piperEnginePromise = null;
