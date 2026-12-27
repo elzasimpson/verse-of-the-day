@@ -43,7 +43,7 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
 }
 #category {
     display: block;
-    color: #ab772e;// #204d46;
+    color: #ab772e;
     font-family: Arial, sans-serif;
     font-size: 20px;
     font-weight: bold;
@@ -60,17 +60,11 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
   <span id='category'><h1>Loading</h1></span>
   <p id='verse' class='verse' aria-live='polite'>Loading today's Scripture…</p>
   <div id='reference' class='ref'></div>
-<div class="voice-controls">
-    <label>
-        <input type="checkbox" id="readToggle">
-        🔊 Read Verse
-    </label>
-
-    <label>
-        <input type="checkbox" id="femaleVoice">
-        Female Voice
-    </label>
-</div>
+  <div class="voice-controls">
+      <button id="readButton" type="button">🔊 Read Verse</button>
+      <button id="stopButton" type="button" class="secondary" disabled>⏹ Stop Reading</button>
+  </div>
+  <p id="voiceStatus" class="status" role="status" aria-live="polite"></p>
 <p>
 <div class='controls'><button id='chapterButton' type='button' disabled>Read the full chapter ↓</button></div>
 
@@ -96,70 +90,62 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
 
 
 </main>
-<script>
-const readToggle = document.getElementById("readToggle");
-const femaleVoice = document.getElementById("femaleVoice");
-
-let currentSpeech = null;
-
-function readVerse() {
-
-    speechSynthesis.cancel();
-    currentSpeech = null;
-
-    if (!readToggle.checked) return;
-
-    const verse = document.getElementById("verse").innerText;
-    const speech = new SpeechSynthesisUtterance(verse);
-
-    currentSpeech = speech;
-
-    speech.lang = "en-US";
-    speech.rate = 0.9;
-    speech.pitch = 1;
-    speech.volume = 1;
-
-    if (femaleVoice.checked) {
-
-        const voices = speechSynthesis.getVoices();
-
-        const female = voices.find(v =>
-            v.lang.startsWith("en") &&
-            /female|zira|samantha|victoria|aria|jenny/i.test(v.name)
-        );
-
-        if (female) {
-            speech.voice = female;
-        }
+  <script src="./piper-browser.js"></script>
+  <script>
+  // Piper TTS, Joe (US English male voice). Requires the companion Piper files.
+  const readButton = document.getElementById('readButton');
+  const stopButton = document.getElementById('stopButton');
+  const voiceStatus = document.getElementById('voiceStatus');
+  const piperModel = './en_US-joe-medium.onnx';
+  const piperConfig = './en_US-joe-medium.onnx.json';
+  let piperEnginePromise = null;
+  let audioPlayer = null;
+  let audioUrl = null;
+  let playbackSerial = 0;
+  function stopVerseAudio() {
+    playbackSerial++;
+    if (audioPlayer) { audioPlayer.pause(); audioPlayer.src = ''; audioPlayer = null; }
+    if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+    readButton.disabled = false;
+    stopButton.disabled = true;
+    voiceStatus.textContent = '';
+  }
+  async function readVerse() {
+    stopVerseAudio();
+    const text = document.getElementById('verse').textContent.trim();
+    if (!text || text.startsWith('Loading') || text.startsWith('Unable')) {
+      voiceStatus.textContent = 'The verse is not ready yet.';
+      return;
     }
-
-    speech.onend = function () {
-        if (currentSpeech === speech) {
-            readToggle.checked = false;
-            currentSpeech = null;
-        }
-    };
-
-    speech.onerror = function () {
-        if (currentSpeech === speech) {
-            readToggle.checked = false;
-            currentSpeech = null;
-        }
-    };
-
-    speechSynthesis.speak(speech);
-}
-
-// Read Verse checkbox
-readToggle.addEventListener("change", readVerse);
-
-// Female Voice checkbox
-femaleVoice.addEventListener("change", function () {
-    if (readToggle.checked) {
-        readVerse();
+    const mySerial = playbackSerial;
+    readButton.disabled = true;
+    stopButton.disabled = false;
+    voiceStatus.textContent = 'Preparing Joe’s voice. The first download may be large…';
+    try {
+      if (!window.Piper) throw new Error('Piper library not loaded. Upload piper-browser.js and its vendor folder.');
+      if (!piperEnginePromise) piperEnginePromise = Piper.createEngine(piperModel, piperConfig);
+      const engine = await piperEnginePromise;
+      if (mySerial !== playbackSerial) return;
+      voiceStatus.textContent = 'Generating speech…';
+      const pcm = await engine.speak(text, {lengthScale: 1.08});
+      if (mySerial !== playbackSerial) return;
+      const wav = Piper.toWav(pcm, engine.sampleRate);
+      audioUrl = URL.createObjectURL(wav);
+      audioPlayer = new Audio(audioUrl);
+      audioPlayer.onended = () => { if (mySerial === playbackSerial) stopVerseAudio(); };
+      audioPlayer.onerror = () => { if (mySerial === playbackSerial) { stopVerseAudio(); voiceStatus.textContent = 'Audio playback failed.'; } };
+      voiceStatus.textContent = 'Reading verse…';
+      await audioPlayer.play();
+    } catch (error) {
+      if (mySerial !== playbackSerial) return;
+      piperEnginePromise = null;
+      stopVerseAudio();
+      voiceStatus.textContent = 'Voice unavailable: ' + error.message;
+      console.error('Piper TTS:', error);
     }
-});
-
+  }
+  readButton.addEventListener('click', readVerse);
+  stopButton.addEventListener('click', stopVerseAudio);
 'use strict';
 // CUSTOMIZE HERE: category + book + chapter + verse. Add as many as you like.
 const verseList = [
