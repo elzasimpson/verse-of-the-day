@@ -102,80 +102,85 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
   const piperModel = './en_US-joe-medium.onnx';
   const piperConfig = './en_US-joe-medium.onnx.json';
   let piperEnginePromise = null;
-  let audioContext = null;
-  let audioSource = null;
-  let silentSource = null;
-  let playbackSerial = 0;
-  function stopVerseAudio() {
-    playbackSerial++;
-    if (silentSource) {
-      try { silentSource.stop(); } catch (_) {}
-      silentSource.disconnect();
-      silentSource = null;
-    }
-    if (audioSource) {
-      try { audioSource.onended = null; audioSource.stop(); } catch (_) {}
-      audioSource.disconnect();
-      audioSource = null;
-    }
-    readButton.disabled = false;
-    stopButton.disabled = true;
-    voiceStatus.textContent = '';
-  }
-  async function readVerse() {
-    stopVerseAudio();
-    const text = document.getElementById('verse').textContent.trim();
-    if (!text || text.startsWith('Loading') || text.startsWith('Unable')) {
-      voiceStatus.textContent = 'The verse is not ready yet.';
-      return;
-    }
-    const mySerial = playbackSerial;
-    readButton.disabled = true;
-    stopButton.disabled = false;
-    voiceStatus.textContent = 'Preparing voice…';
-    try {
-      // Start/resume audio synchronously from the user's tap, BEFORE any fetch or await.
-      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      // Prime the mobile audio output on this exact user tap.
-      const resumePromise = audioContext.state === 'running' ? Promise.resolve() : audioContext.resume();
-      const silentGain = audioContext.createGain();
-      silentGain.gain.value = 0;
-      silentGain.connect(audioContext.destination);
-      silentSource = audioContext.createOscillator();
-      silentSource.connect(silentGain);
-      silentSource.start();
-      if (!window.Piper) throw new Error('Piper library not loaded.');
-      if (!piperEnginePromise) piperEnginePromise = Piper.createEngine(piperModel, piperConfig);
-      await resumePromise;
-      const engine = await piperEnginePromise;
-      if (mySerial !== playbackSerial) return;
-      voiceStatus.textContent = 'Generating speech…';
-      const pcm = await engine.speak(text, { lengthScale: 1.08 });
-      if (mySerial !== playbackSerial) return;
-      const buffer = audioContext.createBuffer(1, pcm.length, engine.sampleRate);
-      buffer.copyToChannel(pcm, 0);
-      audioSource = audioContext.createBufferSource();
-      audioSource.buffer = buffer;
-      audioSource.connect(audioContext.destination);
-      audioSource.onended = () => { if (mySerial === playbackSerial) stopVerseAudio(); };
-      voiceStatus.textContent = 'Reading verse…';
-      audioSource.start();
-      if (silentSource) {
-        try { silentSource.stop(); } catch (_) {}
-        silentSource.disconnect();
-        silentSource = null;
+    let audioContext = null;
+    let audioSource = null;
+    let preparedPcm = null;
+    let preparedSampleRate = 22050;
+    let preparationSerial = 0;
+    function stopVerseAudio() {
+      if (audioSource) {
+        audioSource.onended = null;
+        try { audioSource.stop(); } catch (_) {}
+        audioSource.disconnect();
+        audioSource = null;
       }
-    } catch (error) {
-      if (mySerial !== playbackSerial) return;
-      piperEnginePromise = null;
-      stopVerseAudio();
-      voiceStatus.textContent = 'Voice unavailable: ' + error.message;
-      console.error('Piper TTS:', error);
+      stopButton.disabled = true;
+      readButton.disabled = !preparedPcm;
     }
-  }
-  readButton.addEventListener('click', readVerse);
-  stopButton.addEventListener('click', stopVerseAudio);
-'use strict';
+    async function prepareVerseAudio() {
+      const serial = ++preparationSerial;
+      preparedPcm = null;
+      stopVerseAudio();
+      readButton.disabled = true;
+      voiceStatus.textContent = 'Preparing Joe’s voice…';
+      const text = document.getElementById('verse').textContent.trim();
+      if (!text || text.startsWith('Loading') || text.startsWith('Unable')) {
+        voiceStatus.textContent = '';
+        return;
+      }
+      try {
+        if (!window.Piper) throw new Error('Piper library not loaded');
+        if (!piperEnginePromise) piperEnginePromise = Piper.createEngine(piperModel, piperConfig);
+        const engine = await piperEnginePromise;
+        if (serial !== preparationSerial) return;
+        const pcm = await engine.speak(text, { lengthScale: 1.08 });
+        if (serial !== preparationSerial) return;
+        preparedPcm = pcm;
+        preparedSampleRate = engine.sampleRate;
+        readButton.disabled = false;
+        voiceStatus.textContent = 'Voice ready. Tap Read Verse.';
+      } catch (error) {
+        if (serial !== preparationSerial) return;
+        piperEnginePromise = null;
+        voiceStatus.textContent = 'Voice unavailable: ' + error.message;
+        console.error('Piper TTS:', error);
+      }
+    }
+    function readVerse() {
+      if (!preparedPcm) return;
+      stopVerseAudio();
+      try {
+        // All playback setup is synchronous inside the actual tap handler.
+        if (!audioContext || audioContext.state === 'closed') {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state !== 'running') audioContext.resume().catch(console.error);
+        const buffer = audioContext.createBuffer(1, preparedPcm.length, preparedSampleRate);
+        buffer.copyToChannel(preparedPcm, 0);
+        audioSource = audioContext.createBufferSource();
+        audioSource.buffer = buffer;
+        audioSource.connect(audioContext.destination);
+        audioSource.onended = () => {
+          audioSource = null;
+          stopButton.disabled = true;
+          voiceStatus.textContent = 'Voice ready. Tap Read Verse.';
+        };
+        stopButton.disabled = false;
+        voiceStatus.textContent = 'Reading verse…';
+        audioSource.start();
+      } catch (error) {
+        stopVerseAudio();
+        voiceStatus.textContent = 'Voice unavailable: ' + error.message;
+        console.error('Piper TTS:', error);
+      }
+    }
+    readButton.disabled = true;
+    readButton.addEventListener('click', readVerse);
+    stopButton.addEventListener('click', () => {
+      stopVerseAudio();
+      voiceStatus.textContent = 'Voice ready. Tap Read Verse.';
+    });
+  'use strict';
 // CUSTOMIZE HERE: category + book + chapter + verse. Add as many as you like.
 const verseList = [
   { category: 'Light', book: 'Psalm', chapter: 119, verse: 105 },
@@ -694,6 +699,7 @@ async function showToday(force = false) {
     if (!matches.length) throw new Error('Selected verse not found');
     $('verse').textContent = matches.map(v => v.text.trim()).join(' ');
     $('chapterButton').disabled = false;
+    prepareVerseAudio();
   } catch(error) {
     if (currentKey !== key || selectedVersion() !== version || serial !== requestSerial) return;
     $('verse').textContent = 'Unable to load today’s verse.';
