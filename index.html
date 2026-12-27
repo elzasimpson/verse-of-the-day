@@ -104,9 +104,15 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
   let piperEnginePromise = null;
   let audioContext = null;
   let audioSource = null;
+  let silentSource = null;
   let playbackSerial = 0;
   function stopVerseAudio() {
     playbackSerial++;
+    if (silentSource) {
+      try { silentSource.stop(); } catch (_) {}
+      silentSource.disconnect();
+      silentSource = null;
+    }
     if (audioSource) {
       try { audioSource.onended = null; audioSource.stop(); } catch (_) {}
       audioSource.disconnect();
@@ -130,7 +136,14 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
     try {
       // Start/resume audio synchronously from the user's tap, BEFORE any fetch or await.
       if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      // Prime the mobile audio output on this exact user tap.
       const resumePromise = audioContext.state === 'running' ? Promise.resolve() : audioContext.resume();
+      const silentGain = audioContext.createGain();
+      silentGain.gain.value = 0;
+      silentGain.connect(audioContext.destination);
+      silentSource = audioContext.createOscillator();
+      silentSource.connect(silentGain);
+      silentSource.start();
       if (!window.Piper) throw new Error('Piper library not loaded.');
       if (!piperEnginePromise) piperEnginePromise = Piper.createEngine(piperModel, piperConfig);
       await resumePromise;
@@ -147,6 +160,11 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
       audioSource.onended = () => { if (mySerial === playbackSerial) stopVerseAudio(); };
       voiceStatus.textContent = 'Reading verse…';
       audioSource.start();
+      if (silentSource) {
+        try { silentSource.stop(); } catch (_) {}
+        silentSource.disconnect();
+        silentSource = null;
+      }
     } catch (error) {
       if (mySerial !== playbackSerial) return;
       piperEnginePromise = null;
