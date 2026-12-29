@@ -541,6 +541,16 @@ const $ = id => document.getElementById(id);
 let selected, currentKey = '', chapterLoadedKey = '', requestSerial = 0;
 const versionNames = {kjv:'KJV',web:'WEB',asv:'ASV',bsb:'BSB',bbe:'BBE',darby:'Darby',dra:'DRA','oeb-us':'OEB'};
 const selectedVersion = () => $('translationSelect').value;
+const translationStorageKey = 'dailyBread.translation';
+// Restore the reader's preference before loading today's verse.
+try {
+  const savedVersion = localStorage.getItem(translationStorageKey);
+  if (Object.prototype.hasOwnProperty.call(versionNames, savedVersion)) {
+    $('translationSelect').value = savedVersion;
+  }
+} catch (error) {
+  // The page still works if browser storage is unavailable.
+}
 const niceDate = date => date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 const keyFor = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const fullReference = v => `${v.book} ${v.chapter}:${v.verse}`;
@@ -636,7 +646,14 @@ async function openChapter() {
   finally { if (currentKey === key && selectedVersion() === version && serial === requestSerial) $('chapterButton').disabled = false; }
 }
 $('chapterButton').addEventListener('click',openChapter);
-$('translationSelect').addEventListener('change', () => showToday(true));
+$('translationSelect').addEventListener('change', () => {
+  try {
+    localStorage.setItem(translationStorageKey, selectedVersion());
+  } catch (error) {
+    // Keep using the selected translation for this visit.
+  }
+  showToday(true);
+});
 $('closeButton').addEventListener('click',()=>{$('chapterSection').hidden=true;document.querySelector('.card').scrollIntoView({behavior:'smooth'});});
 document.addEventListener('visibilitychange',()=>{if (!document.hidden) showToday();});
 window.addEventListener('focus', () => showToday());
