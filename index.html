@@ -9,41 +9,21 @@
 :root{--ink:#203c3d;--muted:#647774;--gold:#ab772e;--cream:#fbf8ef;--line:#e5dfd1;--green:#204d46}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:radial-gradient(circle at top left,#f4ead4 0,transparent 36%),#f7f5ed;font-family:Georgia,'Times New Roman',serif;line-height:1.6}
 header{background:#193f3a;color:#fff;text-align:center;padding:18px 20px;font:600 13px Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase}
-.shell{max-width:900px;margin:0 auto;padding:35px 20px 65px}
-.intro{text-align:center;margin:25px auto 30px}.eyebrow{font:700 12px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.14;font-weight:normal;margin:10px 0}
-.date{color:var(--muted);font:15px Arial,sans-serif}
+.shell{max-width:900px;margin:0 auto;padding:10px 20px 65px}
+.intro{text-align:center;margin:25px auto 30px}
+.eyebrow{font:700 12px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.14;font-weight:normal;margin:10px 0}.date{color:var(--muted);font:15px Arial,sans-serif}
 .card{background:#fffefa;border:1px solid var(--line);border-radius:22px;padding:clamp(24px,6vw,56px);box-shadow:0 20px 50px #2c413a12;text-align:center;position:relative;overflow:hidden}
 .card:before{content:'✦';position:absolute;top:7px;right:18px;font-size:40px;color:#e7d9b8}.tag{display:inline-block;padding:6px 16px;background:#eef2e7;border-radius:20px;color:#375b46;font:700 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.quote-mark{font-size:80px;color:#dfc896;line-height:1;margin:18px 0 -4px}.verse{font-size:clamp(1.5rem,3.5vw,2.15rem);line-height:1.52;margin:0 auto 25px;max-width:700px}.ref{color:var(--gold);font:700 16px Arial,sans-serif;letter-spacing:.06em;margin-bottom:28px}
-.controls{
-    display:flex;
-    justify-content:center;
-    gap:12px;
-    flex-wrap:wrap;
-    margin-bottom:25px;
-}
+.quote-mark{font-size:80px;color:#dfc896;line-height:1;margin:18px 0 -4px}.verse{font-size:clamp(1.5rem,3.5vw,2.15rem);line-height:1.52;margin:0 auto 25px;max-width:700px}.ref{color:var(--gold);font:700 16px Arial,sans-serif;letter-spacing:.06em;margin-bottom:28px}.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 button{background:var(--green);color:white;border:1px solid var(--green);border-radius:50px;padding:14px 26px;font:700 14px Arial,sans-serif;cursor:pointer;transition:.2s}button:hover{background:#32685e}button:focus-visible{outline:3px solid #e4ab53;outline-offset:3px}button.secondary{background:#fff;color:var(--green)}button.secondary:hover{background:#f1f5ef}button:disabled{opacity:.5;cursor:wait}
 .chapter{margin-top:28px;border-radius:22px;background:#fffefa;border:1px solid var(--line);padding:clamp(22px,5vw,44px);box-shadow:0 12px 35px #2c413a0d}.chapter[hidden]{display:none}.chapter-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}h2{font-size:1.85rem;font-weight:normal;margin:0}.chapter-head button{padding:9px 17px}.chapter-verse{font-size:1.12rem;line-height:1.9;margin:0 0 10px;padding:6px 12px;border-radius:9px}.chapter-verse sup{font:700 12px Arial,sans-serif;color:#927541;margin-right:9px}.chapter-verse.highlight{background:#fff0c4;border-left:4px solid #cb933f;padding-left:15px;font-weight:600}.status{font:15px Arial,sans-serif;color:var(--muted);min-height:22px}
 footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-top:30px}footer a{color:var(--green)}@media(max-width:500px){.shell{padding:25px 13px 45px}.card{border-radius:16px}.chapter{border-radius:16px}.controls button{width:100%}}
-
-.translation-label{
-    display:inline-block;
-    font:700 15px Arial,sans-serif;
-    margin:0 10px 0 0;
-    color:var(--ink);
-}
+.translation-label{display:block;font:700 14px Arial,sans-serif;margin:0 0 8px;color:var(--ink)}
 .translation-select{max-width:100%;min-width:230px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:15px Arial,sans-serif;margin:0 0 20px}
-
-.voice-controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 25px;
-    flex-wrap: wrap;
-}
+.translation-select:focus-visible{outline:3px solid #e4ab53;outline-offset:2px}
 #category {
     display: block;
-    color: #ab772e;
+    color: #ab772e;// #204d46;
     font-family: Arial, sans-serif;
     font-size: 20px;
     font-weight: bold;
@@ -55,19 +35,11 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
 <body>
 <header>✦ &nbsp; DAILY BREAD &nbsp; ✦</header>
 <main class='shell'>
- <div class='intro'><div class='eyebrow'>A moment in the Word</div><h1>Verse(s) of the Day</h1><div id='today' class='date'></div></div>
+ <div class='intro'><h2>A moment in the Word</h2><div id='today' class='date'></div></div>
  <section class='card' aria-label='Today's Bible verse'>
   <span id='category'><h1>Loading</h1></span>
   <p id='verse' class='verse' aria-live='polite'>Loading today's Scripture…</p>
   <div id='reference' class='ref'></div>
-  <div class="voice-controls">
-      <button id="readButton" type="button">🔊 Read Verse</button>
-      <button id="stopButton" type="button" class="secondary" disabled>⏹ Stop Reading</button>
-  </div>
-  <p id="voiceStatus" class="status" role="status" aria-live="polite"></p>
-<p>
-<div class='controls'><button id='chapterButton' type='button' disabled>Read the full chapter ↓</button></div>
-
     <label for="translationSelect" class="translation-label">Bible translation *</label>
     <select id="translationSelect" class="translation-select" aria-label="Bible translation">
       <option value="kjv">King James Version (KJV)</option>
@@ -79,110 +51,39 @@ footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-to
       <option value="dra">Douay-Rheims (DRA)</option>
       <option value="oeb-us">Open English Bible (OEB)</option>
     </select>
-  </p>
+  <div class='controls'><button id='chapterButton' type='button' disabled>Read the full chapter ↓</button></div>
   <p id='verseStatus' class='status' role='status'></p>
  </section>
  <section id='chapterSection' class='chapter' aria-label='Full Bible chapter' hidden>
   <div class='chapter-head'><h2 id='chapterTitle'>Chapter</h2><button id='closeButton' type='button' class='secondary'>Close chapter ✕</button></div>
   <p id='chapterStatus' class='status' role='status'></p><div id='chapterVerses'></div>
  </section>
-<footer>Choose a Bible translation · Scripture via <a href='https://bible-api.com/' target='_blank' rel='noopener noreferrer'>bible-api.com</a><br>* NIV and NLT Versions are not available because they are not Public Domain.</footer>
-
-
+ <footer>Choose a Bible translation · Scripture via <a href='https://bible-api.com/' target='_blank' rel='noopener noreferrer'>bible-api.com</a><br>* NIV and NLT Versions are not available because they are not Public Domain.</footer>
 </main>
-  <script src="./vendor/ort/ort.wasm.min.js"></script>
-<script src="./vendor/phonemize/piper_phonemize.js"></script>
-<script src="./piper-browser.js"></script>
-
 <script>
-  // Piper TTS, Joe (US English male voice). Requires the companion Piper files.
-  const readButton = document.getElementById('readButton');
-  const stopButton = document.getElementById('stopButton');
-  const voiceStatus = document.getElementById('voiceStatus');
-  const piperModel = './en_US-joe-medium.onnx';
-  const piperConfig = './en_US-joe-medium.onnx.json';
-  let piperEnginePromise = null;
-    let audioContext = null;
-    let audioSource = null;
-    let preparedPcm = null;
-    let preparedSampleRate = 22050;
-    let preparationSerial = 0;
-    function stopVerseAudio() {
-      if (audioSource) {
-        audioSource.onended = null;
-        try { audioSource.stop(); } catch (_) {}
-        audioSource.disconnect();
-        audioSource = null;
-      }
-      stopButton.disabled = true;
-      readButton.disabled = !preparedPcm;
-    }
-    async function prepareVerseAudio() {
-      const serial = ++preparationSerial;
-      preparedPcm = null;
-      stopVerseAudio();
-      readButton.disabled = true;
-      voiceStatus.textContent = 'Preparing Joe’s voice…';
-      const text = document.getElementById('verse').textContent.trim();
-      if (!text || text.startsWith('Loading') || text.startsWith('Unable')) {
-        voiceStatus.textContent = '';
-        return;
-      }
-      try {
-        if (!window.Piper) throw new Error('Piper library not loaded');
-        if (!piperEnginePromise) piperEnginePromise = Piper.createEngine(piperModel, piperConfig);
-        const engine = await piperEnginePromise;
-        if (serial !== preparationSerial) return;
-        const pcm = await engine.speak(text, { lengthScale: 1.08 });
-        if (serial !== preparationSerial) return;
-        preparedPcm = pcm;
-        preparedSampleRate = engine.sampleRate;
-        readButton.disabled = false;
-        voiceStatus.textContent = 'Voice ready. Tap Read Verse.';
-      } catch (error) {
-        if (serial !== preparationSerial) return;
-        piperEnginePromise = null;
-        voiceStatus.textContent = 'Voice unavailable: ' + error.message;
-        console.error('Piper TTS:', error);
-      }
-    }
-    function readVerse() {
-      if (!preparedPcm) return;
-      stopVerseAudio();
-      try {
-        // All playback setup is synchronous inside the actual tap handler.
-        if (!audioContext || audioContext.state === 'closed') {
-          audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioContext.state !== 'running') audioContext.resume().catch(console.error);
-        const buffer = audioContext.createBuffer(1, preparedPcm.length, preparedSampleRate);
-        buffer.copyToChannel(preparedPcm, 0);
-        audioSource = audioContext.createBufferSource();
-        audioSource.buffer = buffer;
-        audioSource.connect(audioContext.destination);
-        audioSource.onended = () => {
-          audioSource = null;
-          stopButton.disabled = true;
-          voiceStatus.textContent = 'Voice ready. Tap Read Verse.';
-        };
-        stopButton.disabled = false;
-        voiceStatus.textContent = 'Reading verse…';
-        audioSource.start();
-      } catch (error) {
-        stopVerseAudio();
-        voiceStatus.textContent = 'Voice unavailable: ' + error.message;
-        console.error('Piper TTS:', error);
-      }
-    }
-    readButton.disabled = true;
-    readButton.addEventListener('click', readVerse);
-    stopButton.addEventListener('click', () => {
-      stopVerseAudio();
-      voiceStatus.textContent = 'Voice ready. Tap Read Verse.';
-    });
-  'use strict';
+'use strict';
 // CUSTOMIZE HERE: category + book + chapter + verse. Add as many as you like.
 const verseList = [
+  { category: 'Love', book: 'John', chapter: 3, verse: 16 },
+  { category: 'Faith', book: 'Hebrews', chapter: 11, verse: 1 },
+  { category: 'Strength', book: 'Philippians', chapter: 4, verse: 13 },
+  { category: 'Peace', book: 'John', chapter: 14, verse: 27 },
+  { category: 'Hope', book: 'Romans', chapter: 15, verse: 13 },
+  { category: 'Guidance', book: 'Proverbs', chapter: 3, verse: 5 },
+  { category: 'Trust', book: 'Proverbs', chapter: 3, verse: 6 },
+  { category: 'Comfort', book: 'Psalm', chapter: 23, verse: 4 },
+  { category: 'Courage', book: 'Joshua', chapter: 1, verse: 9 },
+  { category: 'Gratitude', book: '1 Thessalonians', chapter: 5, verse: 18 },
+  { category: 'Prayer', book: 'Philippians', chapter: 4, verse: 6 },
+  { category: 'Wisdom', book: 'James', chapter: 1, verse: 5 },
+  { category: 'Grace', book: 'Ephesians', chapter: 2, verse: 8 },
+  { category: 'Forgiveness', book: 'Ephesians', chapter: 4, verse: 32 },
+  { category: 'Joy', book: 'Psalm', chapter: 118, verse: 24 },
+  { category: 'Rest', book: 'Matthew', chapter: 11, verse: 28 },
+  { category: 'God’s care', book: '1 Peter', chapter: 5, verse: 7 },
+  { category: 'Purpose', book: 'Jeremiah', chapter: 29, verse: 11 },
+  { category: 'Faithfulness', book: 'Lamentations', chapter: 3, verse: 23 },
+
   { category: 'Light', book: 'Psalm', chapter: 119, verse: 105 },
   { category: 'Hope in God', book: 'Romans', chapter: 15, verse: 13 },
   { category: 'Hope in God', book: 'Jeremiah', chapter: 29, verse: 11 },
@@ -406,6 +307,10 @@ const verseList = [
 { category: 'What Love Looks Like', book: '1 Peter', chapter: 4, verse: 8 },
 { category: 'What Love Looks Like', book: '1 John', chapter: 4, verse: 18 },
 { category: 'What Love Looks Like', book: 'Philippians', chapter: 2, verse: 3 },
+
+
+
+
   
   { category: 'Prophecies About the Messiah\'s Birth', book: 'Genesis', chapter: 3, verse: 15 },
   { category: 'Prophecies About the Messiah\'s Birth', book: 'Genesis', chapter: 49, verse: 10 },
@@ -415,43 +320,52 @@ const verseList = [
   { category: 'Prophecies About the Messiah\'s Birth', book: 'Isaiah', chapter: 11, verse: '1-5' },
   { category: 'Prophecies About the Messiah\'s Birth', book: 'Micah', chapter: 5, verse: 2 },
   { category: 'Prophecies About the Messiah\'s Birth', book: 'Jeremiah', chapter: 23, verse: '5-6' },
+
   
   { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '5-17' },
   { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '18-25' },
   { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '57-66' },
   { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '67-79' },
+
   
   { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '26-33' },
   { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '34-38' },
   { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '39-45' },
   { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '46-55' },
+
   
   { category: 'Joseph and the Promise of Jesus', book: 'Matthew', chapter: 1, verse: '18-21' },
   { category: 'Joseph and the Promise of Jesus', book: 'Matthew', chapter: 1, verse: '22-25' },
+
   
   { category: 'The Birth of Jesus in Bethlehem', book: 'Luke', chapter: 2, verse: '1-5' },
   { category: 'The Birth of Jesus in Bethlehem', book: 'Luke', chapter: 2, verse: '6-7' },
   { category: 'The Birth of Jesus in Bethlehem', book: 'Matthew', chapter: 1, verse: '24-25' },
+
   
   { category: 'Angels and Shepherds', book: 'Luke', chapter: 2, verse: '8-12' },
   { category: 'Angels and Shepherds', book: 'Luke', chapter: 2, verse: '13-14' },
   { category: 'Angels and Shepherds', book: 'Luke', chapter: 2, verse: '15-20' },
+
   
   { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '1-2' },
   { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '3-6' },
   { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '7-8' },
   { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '9-12' },
+
   
   { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: 21 },
   { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '22-24' },
   { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '25-32' },
   { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '33-35' },
   { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '36-38' },
+
   
   { category: 'Protection of the Child Jesus', book: 'Matthew', chapter: 2, verse: '13-15' },
   { category: 'Protection of the Child Jesus', book: 'Matthew', chapter: 2, verse: '16-18' },
   { category: 'Protection of the Child Jesus', book: 'Matthew', chapter: 2, verse: '19-23' },
   { category: 'Protection of the Child Jesus', book: 'Luke', chapter: 2, verse: '39-40' },
+
   
   { category: 'The Meaning of Jesus\' Coming', book: 'John', chapter: 1, verse: '1-5' },
   { category: 'The Meaning of Jesus\' Coming', book: 'John', chapter: 1, verse: '9-14' },
@@ -462,12 +376,16 @@ const verseList = [
   { category: 'The Meaning of Jesus\' Coming', book: '1 Timothy', chapter: 3, verse: 16 },
   { category: 'The Meaning of Jesus\' Coming', book: '1 John', chapter: 4, verse: '9-10' },
 
+
+
   { category: 'The Promise of Heaven', book: 'John', chapter: 14, verse: '1-3' },
+  { category: 'The Promise of Heaven', book: 'John', chapter: 3, verse: 16 },
   { category: 'The Promise of Heaven', book: 'John', chapter: 3, verse: 36 },
   { category: 'The Promise of Heaven', book: '1 Peter', chapter: 1, verse: '3-4' },
   { category: 'The Promise of Heaven', book: 'Colossians', chapter: 1, verse: 5 },
   { category: 'The Promise of Heaven', book: 'Hebrews', chapter: 11, verse: 16 },
   { category: 'The Promise of Heaven', book: '2 Corinthians', chapter: 5, verse: 1 },
+
   
   { category: 'Eternal Life with God', book: 'Revelation', chapter: 21, verse: '1-4' },
   { category: 'Eternal Life with God', book: 'Revelation', chapter: 22, verse: '1-5' },
@@ -476,6 +394,7 @@ const verseList = [
   { category: 'Eternal Life with God', book: '1 Thessalonians', chapter: 4, verse: '16-17' },
   { category: 'Eternal Life with God', book: 'Philippians', chapter: 3, verse: '20-21' },
   { category: 'Eternal Life with God', book: '1 John', chapter: 5, verse: '11-13' },
+
   
   { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 5, verse: 3 },
   { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 5, verse: 10 },
@@ -485,6 +404,7 @@ const verseList = [
   { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 13, verse: 44 },
   { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 18, verse: '3-4' },
   { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 19, verse: 14 },
+
   
   { category: 'Treasures and Rewards in Heaven', book: 'Matthew', chapter: 5, verse: 12 },
   { category: 'Treasures and Rewards in Heaven', book: 'Matthew', chapter: 6, verse: 20 },
@@ -494,6 +414,7 @@ const verseList = [
   { category: 'Treasures and Rewards in Heaven', book: 'James', chapter: 1, verse: 12 },
   { category: 'Treasures and Rewards in Heaven', book: '1 Peter', chapter: 5, verse: 4 },
   { category: 'Treasures and Rewards in Heaven', book: 'Revelation', chapter: 2, verse: 7 },
+
   
   { category: 'Hope of Resurrection', book: 'John', chapter: 5, verse: '28-29' },
   { category: 'Hope of Resurrection', book: 'John', chapter: 11, verse: '25-26' },
@@ -502,6 +423,7 @@ const verseList = [
   { category: 'Hope of Resurrection', book: '1 Thessalonians', chapter: 4, verse: '13-18' },
   { category: 'Hope of Resurrection', book: 'Romans', chapter: 8, verse: '18-25' },
   { category: 'Hope of Resurrection', book: '2 Corinthians', chapter: 4, verse: '17-18' },
+
   
   { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 4, verse: '8-11' },
   { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 5, verse: '11-14' },
@@ -510,6 +432,7 @@ const verseList = [
   { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 19, verse: '1-9' },
   { category: 'Worship and Joy in Heaven', book: 'Luke', chapter: 15, verse: 7 },
   { category: 'Worship and Joy in Heaven', book: 'Luke', chapter: 15, verse: 10 },
+
   
   { category: 'God\'s Heavenly Home', book: 'Psalm', chapter: 11, verse: 4 },
   { category: 'God\'s Heavenly Home', book: 'Psalm', chapter: 33, verse: '13-14' },
@@ -518,6 +441,7 @@ const verseList = [
   { category: 'God\'s Heavenly Home', book: 'Acts', chapter: 7, verse: '55-56' },
   { category: 'God\'s Heavenly Home', book: 'Hebrews', chapter: 9, verse: 24 },
   { category: 'God\'s Heavenly Home', book: 'Revelation', chapter: 21, verse: '10-11' },
+
   
   { category: 'Looking Toward Heaven', book: 'Colossians', chapter: 3, verse: '1-4' },
   { category: 'Looking Toward Heaven', book: '2 Corinthians', chapter: 5, verse: '6-8' },
@@ -527,6 +451,28 @@ const verseList = [
   { category: 'Looking Toward Heaven', book: '1 Peter', chapter: 1, verse: 13 },
   { category: 'Looking Toward Heaven', book: 'Revelation', chapter: 22, verse: '12-13' },
 
+
+
+  
+
+  
+
+  
+
+  
+
+ 
+
+ 
+
+  
+
+  
+
+
+
+
+
   { category: 'God\'s Love and the Gift of Salvation', book: 'John', chapter: 3, verse: 16 },
   { category: 'God\'s Love and the Gift of Salvation', book: 'John', chapter: 3, verse: 17 },
   { category: 'God\'s Love and the Gift of Salvation', book: 'Romans', chapter: 5, verse: 8 },
@@ -534,6 +480,7 @@ const verseList = [
   { category: 'God\'s Love and the Gift of Salvation', book: 'Ephesians', chapter: 2, verse: '8-9' },
   { category: 'God\'s Love and the Gift of Salvation', book: 'Titus', chapter: 3, verse: '5-7' },
   { category: 'God\'s Love and the Gift of Salvation', book: '1 John', chapter: 4, verse: '9-10' },
+
   
   { category: 'The Need for Salvation', book: 'Romans', chapter: 3, verse: 10 },
   { category: 'The Need for Salvation', book: 'Romans', chapter: 3, verse: 23 },
@@ -542,6 +489,7 @@ const verseList = [
   { category: 'The Need for Salvation', book: 'Isaiah', chapter: 53, verse: 6 },
   { category: 'The Need for Salvation', book: 'Isaiah', chapter: 64, verse: 6 },
   { category: 'The Need for Salvation', book: '1 John', chapter: 1, verse: '8-9' },
+
   
   { category: 'Jesus Christ the Savior', book: 'John', chapter: 14, verse: 6 },
   { category: 'Jesus Christ the Savior', book: 'Acts', chapter: 4, verse: 12 },
@@ -550,6 +498,7 @@ const verseList = [
   { category: 'Jesus Christ the Savior', book: '1 Timothy', chapter: 1, verse: 15 },
   { category: 'Jesus Christ the Savior', book: '1 Timothy', chapter: 2, verse: '5-6' },
   { category: 'Jesus Christ the Savior', book: '1 Peter', chapter: 3, verse: 18 },
+
  
   { category: 'Repentance and Faith', book: 'Mark', chapter: 1, verse: 15 },
   { category: 'Repentance and Faith', book: 'Acts', chapter: 2, verse: 38 },
@@ -558,6 +507,7 @@ const verseList = [
   { category: 'Repentance and Faith', book: 'Romans', chapter: 10, verse: '9-10' },
   { category: 'Repentance and Faith', book: 'Romans', chapter: 10, verse: 13 },
   { category: 'Repentance and Faith', book: '2 Peter', chapter: 3, verse: 9 },
+
   
   { category: 'New Life in Christ', book: 'John', chapter: 3, verse: 3 },
   { category: 'New Life in Christ', book: 'John', chapter: 3, verse: '5-7' },
@@ -566,6 +516,7 @@ const verseList = [
   { category: 'New Life in Christ', book: '2 Corinthians', chapter: 5, verse: 17 },
   { category: 'New Life in Christ', book: 'Galatians', chapter: 2, verse: 20 },
   { category: 'New Life in Christ', book: 'Ephesians', chapter: 2, verse: 10 },
+
  
   { category: 'Assurance and Eternal Life', book: 'John', chapter: 5, verse: 24 },
   { category: 'Assurance and Eternal Life', book: 'John', chapter: 10, verse: '27-29' },
@@ -573,6 +524,7 @@ const verseList = [
   { category: 'Assurance and Eternal Life', book: '1 John', chapter: 5, verse: '11-13' },
   { category: 'Assurance and Eternal Life', book: '1 Peter', chapter: 1, verse: '3-5' },
   { category: 'Assurance and Eternal Life', book: 'Revelation', chapter: 21, verse: '3-4' },
+
  
   { category: 'Sharing the Good News', book: 'Matthew', chapter: 28, verse: '19-20' },
   { category: 'Sharing the Good News', book: 'Mark', chapter: 16, verse: 15 },
@@ -580,20 +532,10 @@ const verseList = [
   { category: 'Sharing the Good News', book: 'Romans', chapter: 1, verse: 16 },
   { category: 'Sharing the Good News', book: 'Romans', chapter: 10, verse: '14-15' },
   { category: 'Sharing the Good News', book: '2 Corinthians', chapter: 5, verse: '18-20' },
-];
 
-// Special verses for December 17 through December 25
-const christmasVerses = {
-    17: { category: 'Birth of Jesus', book: 'Isaiah', chapter: 7, verse: 14 },
-    18: { category: 'Birth of Jesus', book: 'Micah', chapter: 5, verse: 2 },
-    19: { category: 'Birth of Jesus', book: 'Isaiah', chapter: 9, verse: '6-7' },
-    20: { category: 'Birth of Jesus', book: 'Luke', chapter: 1, verse: '26-33' },
-    21: { category: 'Birth of Jesus', book: 'Matthew', chapter: 1, verse: '18-21' },
-    22: { category: 'Birth of Jesus', book: 'Luke', chapter: 2, verse: '1-5' },
-    23: { category: 'Birth of Jesus', book: 'Luke', chapter: 2, verse: '6-7' },
-    24: { category: 'Birth of Jesus', book: 'Luke', chapter: 2, verse: '8-14' },
-    25: { category: 'Birth of Jesus', book: 'Luke', chapter: 2, verse: '15-20' }
-};
+
+
+];
 
 const $ = id => document.getElementById(id);
 let selected, currentKey = '', chapterLoadedKey = '', requestSerial = 0;
@@ -611,73 +553,20 @@ const inSelectedRange = (number, v) => {
 // Show each entry once in array order, then start again with the first.
 // The date calculation makes the selection stable across page reloads and devices.
 function chooseVerse(date) {
-   const month = date.getMonth() + 1;
-    const day = date.getDate();
-
-    // December 17 through December 25
-    if (month === 12 && day >= 17 && day <= 25) {
-        return christmasVerses[day];
-    }
-
-    // Normal verse rotation
-    const currentDay = Math.floor(
-        Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
-    );
-
-    const startDay = Math.floor(
-        Date.UTC(2026, 0, 1) / 86400000
-    );
-
-    // Exclude Christmas days from normal rotation
-    let christmasDays = 0;
-
-    for (let year = 2026; year <= date.getFullYear(); year++) {
-        for (let d = 17; d <= 25; d++) {
-            const christmasDay = Math.floor(
-                Date.UTC(year, 11, d) / 86400000
-            );
-
-            if (christmasDay < currentDay) {
-                christmasDays++;
-            }
-        }
-    }
-
-    const elapsedDays = currentDay - startDay - christmasDays;
-
-    const index = (
-        (elapsedDays % verseList.length) + verseList.length
-    ) % verseList.length;
-
-    return verseList[index];
+  const currentDay = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  const startDay = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
+  const elapsedDays = currentDay - startDay;
+  const index = ((elapsedDays % verseList.length) + verseList.length) % verseList.length;
+  return verseList[index];
 }
-
 async function fetchPassage(reference) {
-
-    const translation = selectedVersion();
-
-    const url = "https://bible-api.com/"
-        + encodeURIComponent(reference)
-        + "?translation="
-        + encodeURIComponent(translation);
-
-    console.log("API URL:", url);
-
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error("API Error: " + response.status);
-    }
-
-    const data = await response.json();
-
-    if (!data.verses || data.verses.length === 0) {
-        throw new Error("No verses returned");
-    }
-
-    return data.verses;
+  const url = `https://bible-api.com/${encodeURIComponent(reference)}?translation=${encodeURIComponent(selectedVersion())}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Service returned ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data.verses) || !data.verses.length) throw new Error('No verses returned');
+  return data.verses;
 }
-
 async function showToday(force = false) {
   const now = new Date(), key = keyFor(now);
   if (key === currentKey && !force) return;
@@ -699,7 +588,6 @@ async function showToday(force = false) {
     if (!matches.length) throw new Error('Selected verse not found');
     $('verse').textContent = matches.map(v => v.text.trim()).join(' ');
     $('chapterButton').disabled = false;
-    prepareVerseAudio();
   } catch(error) {
     if (currentKey !== key || selectedVersion() !== version || serial !== requestSerial) return;
     $('verse').textContent = 'Unable to load today’s verse.';
